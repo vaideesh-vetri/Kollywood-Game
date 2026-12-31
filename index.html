@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111018">
+<title>KOLLYWOOD — Tamil Movie Guess Game</title>
+<style>
+:root{--bg:#111018;--panel:#201c2a;--panel2:#302a3b;--gold:#f5bd4f;--muted:#aaa4b5;--green:#63d6a0;--red:#ff687b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:18px 14px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at top,#392444 0,#17131f 48%,#100f16 100%);color:#fff;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:520px;margin:auto}header{text-align:center;margin:8px 0 18px}.logo{font-size:clamp(2.3rem,11vw,4rem);font-weight:1000;letter-spacing:.08em;color:var(--gold);text-shadow:0 4px #75481a,0 9px 25px #0008;line-height:1.15}.tag{font-size:.7rem;letter-spacing:.22em;color:var(--muted);margin-top:7px}
+.panel{background:#201c2aee;border:1px solid #ffffff19;border-radius:22px;padding:17px;box-shadow:0 16px 45px #0005}
+.stats{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}.stats b{color:#fff}
+.lives{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin:12px 0 17px}.life{font-size:1rem;font-weight:950;color:var(--gold)}.life.out{color:var(--red);text-decoration:line-through;text-decoration-thickness:3px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.clue{min-height:105px;border:1px solid #ffffff25;background:var(--panel2);border-radius:15px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 8px;cursor:pointer;touch-action:manipulation;-webkit-appearance:none;appearance:none}.clue.selected{border:2px solid var(--gold);background:#49391f}.clue.solved{border:2px solid var(--green);background:#17382f}.clue:disabled{opacity:1;cursor:default}.clue small{font-size:.67rem;letter-spacing:.14em;font-weight:850;color:var(--muted)}.initial{font-size:2rem;font-weight:950;line-height:1;color:var(--gold)}.clue.solved .initial{color:var(--green)}.status{font-size:.7rem;color:var(--muted);font-weight:750}.clue.solved .status{color:var(--green)}
+.prompt{text-align:center;color:var(--muted);font-size:.9rem;margin:17px 0 9px}
+.answerRow{display:flex;gap:8px}input{min-width:0;flex:1;width:100%;background:#100e16;border:1px solid #ffffff30;border-radius:13px;padding:14px;color:#fff;font-size:1rem;outline:none;-webkit-appearance:none}input:focus{border-color:var(--gold)}button.action{border:0;border-radius:13px;padding:13px 16px;font-size:.92rem;font-weight:850;background:var(--gold);color:#241707;cursor:pointer;touch-action:manipulation;-webkit-appearance:none}button:disabled{opacity:.45;cursor:not-allowed}
+.message{min-height:25px;text-align:center;margin:12px 0 3px;font-size:.9rem;font-weight:700}.good{color:var(--green)}.bad{color:var(--red)}.scoreline{text-align:center;color:var(--muted);font-size:.82rem;margin-top:8px}.scoreline b{color:var(--gold)}
+.actions{display:flex;gap:9px;margin-top:13px}.secondary{flex:1;background:#40394b!important;color:#fff!important}
+.result{display:none;text-align:center;margin-top:16px;padding:15px 10px;background:#15121d;border-radius:15px}.result h2{margin:0 0 5px;color:var(--gold)}.result p{margin:5px 0 12px;color:var(--muted);font-size:.88rem}.result button{width:100%}
+.footer{text-align:center;color:#817b8c;font-size:.74rem;margin:14px 0}
+@media(max-width:360px){.panel{padding:13px}.clue{min-height:94px}.answerRow{flex-direction:column}.answerRow button{width:100%}}
+.party{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:#0b0910d9;overflow:hidden;z-index:10}.party.show{display:flex}
+.card{position:relative;z-index:2;width:100%;max-width:340px;text-align:center;background:var(--panel);border:2px solid var(--gold);border-radius:22px;padding:26px 18px;animation:pop .35s ease-out}.card h2{margin:0 0 8px;color:var(--gold);font-size:2rem}.card p{margin:0 0 18px;color:var(--muted)}.card button{width:100%}
+.party.big .card h2{font-size:2.6rem}
+.bit{position:absolute;top:-20px;width:9px;height:15px;animation:fall linear forwards}.balloon{position:absolute;bottom:-90px;width:42px;height:54px;border-radius:50%;animation:rise ease-in forwards}
+@keyframes pop{from{transform:scale(.6);opacity:0}}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}@keyframes rise{to{transform:translateY(-125vh)}}
+@media(prefers-reduced-motion:reduce){.bit,.balloon{display:none}.card{animation:none}}
+.clue{min-width:0}.clue.solved .initial{max-width:100%;font-size:clamp(.9rem,4.2vw,1.2rem);line-height:1.2;overflow-wrap:anywhere}
+.movie-name{margin:4px 0 12px;font-size:1.5rem;font-weight:800;color:var(--gold);overflow-wrap:anywhere}
+.answer{display:flex;gap:10px;align-items:center;text-align:left;margin-bottom:8px;padding:9px 10px;border:1px solid #ff687b;border-radius:10px}.answer.got{border-color:#63d6a0}
+.answer>b{font-size:1.2rem;color:#ff687b}.answer.got>b{color:#63d6a0}.answer div{min-width:0;overflow-wrap:anywhere}.answer small{display:block;opacity:.7}
+[hidden]{display:none!important}.life.new{display:inline-block;animation:strike .9s ease-out}@keyframes strike{30%{transform:scale(1.9);text-shadow:0 0 14px var(--red)}}@media(prefers-reduced-motion:reduce){.life.new{animation:none}}
+.help{position:fixed;inset:0;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;z-index:20;padding:calc(20px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at top,#392444f2,#0b0910f7 65%)}.help.show{display:flex}
+.board{margin:auto;width:100%;max-width:340px}.clap{height:24px;border:2px solid var(--gold);border-radius:5px;background:repeating-linear-gradient(-45deg,var(--gold) 0 18px,#100f16 18px 36px)}
+.clap.top{position:relative;transform-origin:12px 100%}.clap.top.snap{animation:snap .1s ease-in both}@keyframes snap{from{transform:rotate(-16deg)}to{transform:rotate(0)}}.clap.top:after,.clap.low:after{content:"";position:absolute;left:5px;top:6px;width:8px;height:8px;border-radius:50%;background:#ddd;box-shadow:0 0 0 2px #100f16}
+.slate{background:var(--panel);border:2px solid var(--gold);border-top:0;border-radius:0 0 12px 12px;padding:0 12px 12px}.slate .clap.low{position:relative;margin:0 -14px;border-radius:0}
+.slate h2{margin:9px 0 0;text-align:center;color:var(--gold);font-size:1.15rem;font-weight:1000;letter-spacing:.1em}.meta{display:flex;justify-content:space-between;margin:6px 0;padding:4px 0;border-block:1px solid #ffffff40;font-size:.7rem;font-weight:800;letter-spacing:.1em;color:var(--muted)}
+.pages{display:grid}.slate ul{grid-area:1/1;list-style:none;margin:0;padding:0;visibility:hidden}.slate ul.on{visibility:visible}.slate li{display:flex;gap:8px;padding:6px 0;font-size:.84rem;line-height:1.35}.slate button{width:100%;margin-top:9px;padding:11px}
+@media(prefers-reduced-motion:reduce){.clap.top.snap{animation:none}}
+.hit,.bigscore{display:none}.party.big .hit,.party.big .bigscore{display:block}.hit{margin:0;font-size:2.7rem;font-weight:1000;color:var(--gold);text-shadow:0 0 22px #f5bd4f99;animation:pop .7s ease-out}.bigscore{margin:4px 0 12px;font-size:1.5rem;font-weight:900}.party.big .card h2{font-size:1.5rem}
+.spark{position:absolute;width:6px;height:6px;border-radius:50%;background:#ffd76a;box-shadow:0 0 8px 2px #f5bd4f;opacity:0;animation:burst 1.1s ease-out 2}@keyframes burst{10%{opacity:1}to{transform:translate(var(--x),var(--y));opacity:0}}
+.reveal{position:fixed;inset:0;z-index:15;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:radial-gradient(circle,#2a0d16f7,#050408fc 70%)}.reveal.show{display:flex}.reveal p{margin:0 0 14px;color:var(--muted);letter-spacing:.25em;font-size:.8rem}.reveal h2{margin:0;max-width:100%;overflow-wrap:anywhere;color:var(--gold);font-size:clamp(1.9rem,10vw,3.4rem);font-weight:1000;text-shadow:0 0 30px #ff687b88;opacity:0}.reveal.title h2{animation:cine 1.4s ease-out forwards}@keyframes cine{from{opacity:0;transform:scale(1.7);letter-spacing:.3em;filter:blur(10px)}to{opacity:1;transform:none;letter-spacing:.02em;filter:none}}
+@media(prefers-reduced-motion:reduce){.spark{display:none}.hit{animation:none}.reveal.title h2{animation:none;opacity:1}}
+.card .hit{margin:0;color:var(--gold)}.party.big{background:radial-gradient(circle,#2b2108f7,#050408fc 70%)}
+.clue.missed{border-color:var(--red);opacity:1}.clue.missed .initial{color:var(--red);max-width:100%;font-size:clamp(.9rem,4.2vw,1.2rem);line-height:1.2;overflow-wrap:anywhere}.clue.missed .status{color:var(--red)}
+.result.over{position:fixed;inset:0;z-index:5;margin:0;border-radius:0;overflow-y:auto;overscroll-behavior:contain;background:#0b0910;padding:calc(18px + env(safe-area-inset-top)) max(14px,calc(50vw - 220px)) calc(18px + env(safe-area-inset-bottom))}
+.totals{display:grid;grid-template-columns:1fr 1fr;gap:8px}.totals>div{background:var(--panel);border-radius:10px;padding:8px}.totals strong{display:block;font-size:1.5rem;color:var(--gold)}.over .lives{margin:14px 0}.answer.skip{border-color:#777}.answer.skip>b{color:#999}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo">KOLLYWOOD</div><div class="tag">GUESS THE TAMIL MOVIE</div></header>
+<section class="panel">
+ <div class="stats"><span id="roundLabel">ROUND 1</span><span>LIVES: <b id="left">9</b></span><span>SCORE: <b id="points">0</b></span></div>
+ <div class="lives" id="lives"></div>
+ <div class="grid">
+  <button type="button" class="clue" data-key="hero"><small>HERO</small><span class="initial" id="heroInitial">?</span><span class="status" id="heroStatus">TAP TO GUESS</span></button>
+  <button type="button" class="clue" data-key="heroine"><small>HEROINE</small><span class="initial" id="heroineInitial">?</span><span class="status" id="heroineStatus">TAP TO GUESS</span></button>
+  <button type="button" class="clue" data-key="movie"><small>MOVIE</small><span class="initial" id="movieInitial">?</span><span class="status" id="movieStatus">TAP TO GUESS</span></button>
+  <button type="button" class="clue" data-key="song"><small>SONG</small><span class="initial" id="songInitial">?</span><span class="status" id="songStatus">TAP TO GUESS</span></button>
+ </div>
+ <div id="answerArea" hidden>
+ <p class="prompt" id="prompt">Guess the HERO</p>
+ <div class="answerRow"><input id="guess" type="text" autocomplete="off" autocapitalize="words" placeholder="Enter hero name..." aria-label="Your guess"><button type="button" class="action" id="submit">SUBMIT</button></div>
+ </div>
+ <div class="message" id="message" aria-live="polite">Loading movies...</div>
+ <div class="result" id="result"><h2 id="resultTitle">ROUND COMPLETE!</h2><p id="resultText"></p><div id="review"></div><button type="button" class="action" id="nextRound">NEXT MOVIE →</button></div>
+ <div class="actions"><button type="button" class="action secondary" id="how">HOW TO PLAY</button><button type="button" class="action secondary" id="sound">SOUND ON</button><button type="button" class="action secondary" id="restart">NEW GAME</button></div>
+</section>
+<div class="footer">Made for Tamil cinema fans ❤️</div>
+</main>
+<div class="help" id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="board"><div class="clap top" id="stick" aria-hidden="true"></div><div class="slate"><div class="clap low" aria-hidden="true"></div><h2 id="helpTitle">HOW TO PLAY</h2><div class="meta"><span id="pageName">BASIC GAMEPLAY</span><span id="pageNo" aria-live="polite">1 / 2</span></div><div class="pages"><ul class="on" id="page1"><li><span aria-hidden="true">🎬</span>Select one of the four categories: Hero, Heroine, Movie or Song.</li><li><span aria-hidden="true">🔤</span>Guess the correct answer using the first-letter clue.</li><li><span aria-hidden="true">⭐</span>Each correct answer earns 1 point.</li><li><span aria-hidden="true">🏅</span>Retry until you get it. Score up to 4 points per movie.</li></ul><ul id="page2"><li><span aria-hidden="true">❌</span>A wrong guess costs one life. You can try again.</li><li><span aria-hidden="true">💥</span>You have 9 lives for the whole game. Lose all 9 and it’s Game Over.</li><li><span aria-hidden="true">✅</span>Correct categories turn green, reveal the answer and lock.</li><li><span aria-hidden="true">🏆</span>Solve all four to reach the next movie. Your score carries forward.</li></ul></div><button type="button" class="action" id="helpBtn">NEXT →</button></div></div></div>
+<div class="party" id="party" role="dialog" aria-modal="true" aria-labelledby="punch"><div id="fx" aria-hidden="true"></div><div class="card"><p class="hit" id="hit"></p><div class="bigscore" id="bigScore"></div><h2 id="punch"></h2><p id="partyText"></p><button type="button" class="action" id="nextClue">NEXT CLUE →</button></div></div>
+<script>
+(function(){
+"use strict";
+let movies=[];
+let aliases={};
+const keys=["hero","heroine","movie","song"];
+const labels={hero:"HERO",heroine:"HEROINE",movie:"MOVIE",song:"SONG"};
+const $=id=>document.getElementById(id);
+let deck=[],roundNo=0,current=null,wrong=0,selected="hero",solved={},ended=false;
+function normalize(s){return s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");}
+
+function editDistance(a,b){
+ const prev=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){
+  let diagonal=prev[0];prev[0]=i;
+  for(let j=1;j<=b.length;j++){
+   const above=prev[j],cost=a[i-1]===b[j-1]?0:1;
+   prev[j]=Math.min(prev[j]+1,prev[j-1]+1,diagonal+cost);
+   diagonal=above;
+  }
+ }
+ return prev[b.length];
+}
+/* Folds common Tamil-English spelling differences. */
+function soundKey(s){return s.replace(/c+h/g,"c").replace(/(ch)+/g,"c").replace(/([tdkg])h/g,(m,c)=>c==="d"?"t":c).replace(/([a-z])\1+/g,"$1").replace(/ey$/,"e");}
+function answerMatches(typed,correct){
+ const guess=normalize(typed),target=normalize(correct);
+ if(!guess||!target)return false;
+ if(guess===target)return true;
+ const alternatives=(aliases[target]||[]).map(normalize);
+ if([target,...alternatives].map(soundKey).includes(soundKey(guess)))return true;
+ // Be forgiving of a small typo, but avoid fuzzy matching very short names.
+ if(target.length<6)return false;
+ const distance=editDistance(guess,target);
+ const allowed=Math.max(1,Math.floor(target.length*0.12));
+ return distance<=allowed;
+}
+function shuffle(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function newDeck(){
+ const last=current;deck=shuffle(movies);roundNo=0;
+ if(last&&deck.length>1&&deck[0].movie===last.movie)deck.push(deck.shift());
+}
+const STORE="kollywood-survival-v1";
+let totals={movies:0,correct:0};
+function save(){
+ try{localStorage.setItem(STORE,JSON.stringify({order:deck.map(m=>m.movie),roundNo,wrong,solved,totals,ended}));}catch(e){}
+}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(STORE));
+  const restored=d.order.map(t=>movies.find(m=>m.movie===t));
+  if(restored.length!==movies.length||new Set(restored).size!==movies.length||restored.includes(undefined)||!restored[d.roundNo])throw 0;
+  deck=restored;roundNo=d.roundNo;current=deck[roundNo];
+  wrong=d.wrong;solved=d.solved;totals=d.totals;ended=d.ended;selected=null;
+  if(ended){render();showGameOver();}else if(roundDone())nextMovie();else render();
+ }catch(e){wrong=0;totals={movies:0,correct:0};newDeck();startRound();}
+}
+function score(){return keys.filter(k=>solved[k]).length;}
+function attempted(k){return !!solved[k];}
+function roundDone(){return keys.every(attempted);}
+function drawLives(){
+ $("left").textContent=String(9-wrong);
+ $("lives").innerHTML="";
+ [..."KOLLYWOOD"].forEach((ch,i)=>{const s=document.createElement("span");s.className="life"+(i<wrong?" out":"");s.textContent=ch;$("lives").appendChild(s);});
+}
+function setMessage(text,kind){$("message").textContent=text;$("message").className="message"+(kind?" "+kind:"");}
+function statusText(k){return solved[k]?"✓ CORRECT":selected===k?"SELECTED":"TAP TO GUESS";}
+function selectClue(key){
+ if(ended||!current||attempted(key))return;
+ selected=key;render();
+ $("prompt").textContent="Guess the "+labels[key];
+ $("guess").placeholder="Enter "+labels[key].toLowerCase()+" name...";
+ $("guess").value="";
+ setMessage("Type your "+labels[key].toLowerCase()+" answer.");
+}
+function render(){
+ $("roundLabel").textContent="MOVIE "+(totals.movies+(roundDone()?0:1));
+ keys.forEach(key=>{
+  $(key+"Initial").textContent=attempted(key)?current[key]:current[key].charAt(0).toUpperCase();
+  const btn=document.querySelector('.clue[data-key="'+key+'"]');
+  btn.classList.toggle("solved",!!solved[key]);
+  btn.classList.toggle("selected",selected===key&&!attempted(key));
+  btn.disabled=attempted(key)||ended;
+  $(key+"Status").textContent=statusText(key);
+ });
+ $("answerArea").hidden=ended||!selected||attempted(selected);
+ $("points").textContent=String(totals.correct);
+ drawLives();
+}
+function showGameOver(){
+ const review=$("review");review.innerHTML="";
+ const add=(tag,cls,text,parent)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;parent.appendChild(e);return e;};
+ const stats=add("div","totals","",review);
+ [["Movies completed",totals.movies],["Correct categories",totals.correct],["Total points",totals.correct],["Wrong guesses",wrong]].forEach(([label,n])=>{const c=add("div","","",stats);add("strong","",String(n),c);add("small","",label,c);});
+ const word=add("div","lives","",review);[..."KOLLYWOOD"].forEach(ch=>add("span","life out",ch,word));
+ add("small","","FINAL MOVIE",review);add("div","movie-name",current.movie,review);
+ keys.forEach(k=>{
+  const state=solved[k]?"GUESSED":"MISSED";
+  const row=add("div","answer"+(solved[k]?" got":""),"",review);
+  add("b","",solved[k]?"✓":"✗",row);
+  const info=add("div","","",row);add("small","",k.toUpperCase()+" · "+state,info);add("strong","",current[k],info);
+ });
+ $("resultTitle").textContent="GAME OVER";$("resultText").textContent="";
+ $("nextRound").textContent="NEW GAME ↻";
+ $("result").classList.add("over");$("result").style.display="block";$("result").scrollTop=0;
+ document.body.style.overflow="hidden";
+ document.querySelector("main").inert=false;
+ $("nextRound").focus({preventScroll:true});
+}
+function startRound(){
+ if(!deck.length||roundNo>=deck.length)newDeck();
+ current=deck[roundNo];selected=null;solved={};ended=false;
+ $("result").style.display="none";$("result").classList.remove("over");document.body.style.overflow="";
+ $("guess").value="";
+ setMessage("Tap a category to start guessing.");
+ render();
+ save();
+}
+function nextMovie(){roundNo++;if(roundNo>=deck.length)newDeck();startRound();}
+function newGame(){wrong=0;totals={movies:0,correct:0};nextMovie();}
+let confirmTimer=0;
+function askNewGame(){
+ const b=$("restart");
+ if(b.dataset.sure){clearTimeout(confirmTimer);delete b.dataset.sure;b.textContent="NEW GAME";newGame();return;}
+ b.dataset.sure="1";b.textContent="TAP TO CONFIRM";
+ confirmTimer=setTimeout(()=>{delete b.dataset.sure;b.textContent="NEW GAME";},3000);
+}
+const punchlines=["Mass da!","Verithanam","Super ji super ji","Adi poli","Vera mari vera mari","Summa adhirudhu","Tharamana sambavam","Kalakunga kalakunga","Summa kizhi","Kola mass","Dayangaram","Worthu varma"];
+const colors=["#f5bd4f","#63d6a0","#ff687b","#7ab8ff","#c98bff"];
+let lastPunch="";
+function confetti(big){
+ const fx=$("fx");fx.innerHTML="";
+ const add=(cls,i,time,delay)=>{const e=document.createElement("i");e.className=cls;e.style.cssText="left:"+Math.random()*92+"%;background:"+colors[i%colors.length]+";animation-duration:"+(time+Math.random())+"s;animation-delay:"+Math.random()*delay+"s";fx.appendChild(e);};
+ for(let i=0;i<(big?120:40);i++)add("bit",i,1.8,big?1.5:.4);
+ for(let i=0;i<(big?16:6);i++)add("balloon",i,2.8,big?1.5:.5);
+ if(big)for(let b=0;b<5;b++){
+  const x=15+Math.random()*70,y=8+Math.random()*40;
+  for(let i=0;i<16;i++){const e=document.createElement("i"),a=i*Math.PI/8;e.className="spark";e.style.cssText="left:"+x+"%;top:"+y+"%;animation-delay:"+b*.35+"s;--x:"+Math.cos(a)*90+"px;--y:"+Math.sin(a)*90+"px";fx.appendChild(e);}
+ }
+}
+function punchline(){
+ const choices=punchlines.filter(p=>p!==lastPunch);
+ return lastPunch=choices[Math.floor(Math.random()*choices.length)];
+}
+function openParty(big){
+ $("party").classList.toggle("big",big);$("party").classList.add("show");
+ document.querySelector("main").inert=true;$("guess").blur();
+}
+function shutParty(){$("party").classList.remove("show","big");$("fx").innerHTML="";document.querySelector("main").inert=false;}
+function celebrate(text){
+ $("punch").textContent=punchline();$("partyText").textContent=text;
+ $("nextClue").hidden=false;$("nextClue").textContent="NEXT CLUE →";
+ confetti(false);play("right");openParty(false);
+ $("nextClue").focus({preventScroll:true});
+}
+let hitShown=0;
+function superHit(){
+ $("hit").textContent="SUPER HIT!";$("bigScore").textContent="4/4 POINTS";
+ $("punch").textContent=punchline();$("partyText").textContent="All four solved!";
+ $("nextClue").hidden=false;$("nextClue").textContent="NEXT MOVIE →";
+ hitShown=Date.now();
+ confetti(true);play("win");openParty(true);
+ $("nextClue").focus({preventScroll:true});
+}
+function closeParty(){
+ const done=roundDone();
+ if(done&&Date.now()-hitShown<700)return;
+ shutParty();
+ if(done)nextMovie();else $("guess").focus({preventScroll:true});
+}
+let soundOn=true,audio=null,master=null;
+try{soundOn=localStorage.getItem("kollywood-sound")!=="off";}catch(e){}
+function play(kind){
+ if(!soundOn)return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(navigator.audioSession)navigator.audioSession.type="playback";
+  if(!audio){audio=new AC();}
+  if(audio.state!=="running")audio.resume().catch(()=>{});
+  if(master)master.disconnect();
+  master=audio.createGain();master.connect(audio.destination);
+  if(kind==="clap"){
+   const t=audio.currentTime+.1,rate=audio.sampleRate,buf=audio.createBuffer(1,Math.floor(rate*.09),rate),d=buf.getChannelData(0);
+   for(let i=0;i<d.length;i++){const x=i/rate;d[i]=(Math.random()*2-1)*(Math.exp(-x/.008)+.25*Math.exp(-x/.03));}
+   [["bandpass",2200,.9,1.6],["bandpass",900,3,1.2]].forEach(([type,freq,q,vol])=>{
+    const src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();
+    src.buffer=buf;f.type=type;f.frequency.value=freq;f.Q.value=q;g.gain.value=vol;
+    src.connect(f);f.connect(g);g.connect(master);src.start(t);
+   });
+   const o=audio.createOscillator(),g=audio.createGain();
+   o.frequency.setValueAtTime(210,t);o.frequency.exponentialRampToValueAtTime(90,t+.05);
+   g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.07);
+   o.connect(g);g.connect(master);o.start(t);o.stop(t+.08);
+   return;
+  }
+  const tone=(freq,at,len,type)=>{
+   const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+at;
+   o.type=type;o.frequency.value=freq;
+   g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(type==="sawtooth"?.12:.22,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+len);
+   o.connect(g);g.connect(master);o.start(t);o.stop(t+len);
+  };
+  if(kind==="right")[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.25,"triangle"));
+  else if(kind==="wrong"){tone(160,0,.18,"sawtooth");tone(120,.18,.3,"sawtooth");}
+  else if(kind==="over"){
+   tone(220,0,.5,"sine");tone(185,.45,.6,"sine");tone(147,1,.9,"sine");
+   [98,147,196].forEach(f=>tone(f,1.95,1.8,"triangle"));
+  }else{
+   [523,523,523,659,784,659,784].forEach((f,i)=>{tone(f,i*.13,.22,"sawtooth");tone(f*2,i*.13,.18,"triangle");});
+   tone(131,0,.4,"triangle");tone(131,.95,1.3,"triangle");
+   [523,659,784,1047,1319].forEach(f=>tone(f,.95,1.3,"triangle"));
+  }
+ }catch(e){}
+}
+function showSound(){$("sound").textContent=soundOn?"SOUND ON":"SOUND OFF";$("sound").setAttribute("aria-pressed",String(soundOn));}
+function toggleSound(){
+ soundOn=!soundOn;showSound();
+ try{localStorage.setItem("kollywood-sound",soundOn?"on":"off");}catch(e){}
+ if(soundOn)play("right");else if(master)master.disconnect();
+}
+function submitGuess(){
+ if(ended||!selected||attempted(selected)||document.querySelector("main").inert)return;
+ const value=$("guess").value.trim();
+ if(!value){setMessage("Type your answer first.","bad");return;}
+ if(!normalize(value)){setMessage("Use English letters or numbers. No strike taken.","bad");return;}
+ const key=selected;
+ if(!answerMatches(value,current[key])){
+  wrong++;if(wrong>=9)ended=true;
+  render();save();
+  $("lives").children[wrong-1].classList.add("new");
+  $("guess").value="";
+  play(ended?"over":"wrong");
+  if(!ended){setMessage("Wrong guess! One letter struck out. Try again.","bad");$("guess").focus({preventScroll:true});return;}
+  setMessage("All nine letters struck out.","bad");
+  document.querySelector("main").inert=true;$("guess").blur();
+  setTimeout(showGameOver,1900);
+  return;
+ }
+ solved[key]=true;totals.correct++;
+ if(roundDone()){
+  totals.movies++;selected=null;render();save();setMessage("");
+  superHit();
+  return;
+ }
+ const next=keys.slice(keys.indexOf(key)+1).concat(keys).find(k=>!solved[k]);
+ selectClue(next);setMessage("");save();
+ celebrate(labels[key]+" is correct. +1 point");
+}
+document.querySelectorAll(".clue").forEach(btn=>btn.addEventListener("click",()=>selectClue(btn.dataset.key)));
+$("submit").addEventListener("click",submitGuess);
+$("guess").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();submitGuess();}});
+$("nextRound").addEventListener("click",newGame);
+$("nextClue").addEventListener("click",closeParty);
+$("sound").addEventListener("click",toggleSound);showSound();
+$("restart").addEventListener("click",askNewGame);
+let helpPage=1;
+function snap(){const e=$("stick");e.classList.remove("snap");void e.offsetWidth;e.classList.add("snap");play("clap");}
+function setPage(n){
+ helpPage=n;
+ $("page1").classList.toggle("on",n===1);$("page2").classList.toggle("on",n===2);
+ $("pageNo").textContent=n+" / 2";$("pageName").textContent=n===1?"BASIC GAMEPLAY":"RULES";
+ $("helpBtn").textContent=n===1?"NEXT →":"ஆரம்பிக்கலாமா!";
+}
+function showHelp(open){
+ if(open)setPage(1);
+ $("help").classList.toggle("show",open);
+ document.querySelector("main").inert=open;
+ document.body.style.overflow=open?"hidden":"";
+ if(open){$("help").scrollTop=0;$("helpBtn").focus({preventScroll:true});}else $("how").focus({preventScroll:true});
+}
+$("how").addEventListener("click",()=>{showHelp(true);snap();});
+$("helpBtn").addEventListener("click",e=>{
+ if(e.detail>1)return;
+ if(helpPage===1){setPage(2);snap();}else{showHelp(false);play("clap");}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("help").classList.contains("show"))showHelp(false);});
+
+async function init(){
+ try{
+  const res=await fetch("movies.json");
+  if(!res.ok)throw new Error("Failed to load movies.json");
+  const data=await res.json();
+  movies=data.movies||[];
+  aliases=data.aliases||{};
+  if(!movies.length)throw new Error("No movies found in movies.json");
+  load();
+ }catch(e){
+  setMessage("Could not load movies.json. Run via GitHub Pages or a local server.","bad");
+  console.error(e);
+ }
+}
+init();
+})();
+</script>
+</body></html>

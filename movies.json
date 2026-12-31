@@ -1,0 +1,158 @@
+{
+  "movies": [
+    {
+      "hero": "Vijay",
+      "heroine": "Trisha",
+      "movie": "Ghilli",
+      "song": "Appadi Podu"
+    },
+    {
+      "hero": "Suriya",
+      "heroine": "Jyothika",
+      "movie": "Sillunu Oru Kaadhal",
+      "song": "Munbe Vaa"
+    },
+    {
+      "hero": "Ajith Kumar",
+      "heroine": "Trisha",
+      "movie": "Mankatha",
+      "song": "Vilayadu Mankatha"
+    },
+    {
+      "hero": "Suriya",
+      "heroine": "Sameera Reddy",
+      "movie": "Vaaranam Aayiram",
+      "song": "Anjala"
+    },
+    {
+      "hero": "Madhavan",
+      "heroine": "Shalini",
+      "movie": "Alaipayuthey",
+      "song": "Pachchai Nirame"
+    },
+    {
+      "hero": "Madhavan",
+      "heroine": "Reema Sen",
+      "movie": "Minnale",
+      "song": "Vaseegara"
+    },
+    {
+      "hero": "Suriya",
+      "heroine": "Jyothika",
+      "movie": "Kaakha Kaakha",
+      "song": "Uyirin Uyire"
+    },
+    {
+      "hero": "Silambarasan",
+      "heroine": "Trisha",
+      "movie": "Vinnaithaandi Varuvaayaa",
+      "song": "Hosanna"
+    },
+    {
+      "hero": "Vijay Sethupathi",
+      "heroine": "Trisha",
+      "movie": "96",
+      "song": "The Life of Ram"
+    },
+    {
+      "hero": "Arya",
+      "heroine": "Nayanthara",
+      "movie": "Raja Rani",
+      "song": "Chillena"
+    },
+    {
+      "hero": "Vijay",
+      "heroine": "Kajal Aggarwal",
+      "movie": "Thuppakki",
+      "song": "Antarctica"
+    },
+    {
+      "hero": "Vijay",
+      "heroine": "Samantha",
+      "movie": "Kaththi",
+      "song": "Selfie Pulla"
+    },
+    {
+      "hero": "Vijay",
+      "heroine": "Samantha",
+      "movie": "Theri",
+      "song": "En Jeevan"
+    },
+    {
+      "hero": "Rajinikanth",
+      "heroine": "Simran",
+      "movie": "Petta",
+      "song": "Marana Mass"
+    },
+    {
+      "hero": "Vijay",
+      "heroine": "Malavika Mohanan",
+      "movie": "Master",
+      "song": "Vaathi Coming"
+    }
+  ],
+  "aliases": {
+    "vijay": [
+      "vijai",
+      "thalapathy"
+    ],
+    "suriya": [
+      "surya"
+    ],
+    "ajithkumar": [
+      "ajith",
+      "ajit",
+      "thala"
+    ],
+    "silambarasan": [
+      "simbu",
+      "str"
+    ],
+    "vijaysethupathi": [
+      "vijaysethupathi",
+      "vjs"
+    ],
+    "rajinikanth": [
+      "rajini",
+      "superstar"
+    ],
+    "jyothika": [
+      "jothika"
+    ],
+    "nayanthara": [
+      "nayantara"
+    ],
+    "trisha": [
+      "trishakrishnan"
+    ],
+    "sameerareddy": [
+      "sameera"
+    ],
+    "kajalaggarwal": [
+      "kajal"
+    ],
+    "malavikamohanan": [
+      "malavika"
+    ],
+    "sillunuorukaadhal": [
+      "sillunu oru kadhal"
+    ],
+    "vaaranamaayiram": [
+      "vaaranam ayiram",
+      "vaaranam"
+    ],
+    "alaipayuthey": [
+      "alaipayuthe"
+    ],
+    "vinnaithaandivaruvaayaa": [
+      "vinnai thaandi varuvaayaa",
+      "vtv"
+    ],
+    "thuppakki": [
+      "thupakki"
+    ],
+    "vaathicoming": [
+      "vaathi coming"
+    ]
+  }
+}
